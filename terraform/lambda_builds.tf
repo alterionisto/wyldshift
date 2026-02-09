@@ -22,19 +22,23 @@ resource "null_resource" "build_getter_lambda" {
       set -e
       VENV_DIR="${local.build_dir}/venv_getter"
       BUILD_DIR="${local.build_dir}/getter_build"
-      rm -rf "$$BUILD_DIR" "$$VENV_DIR"
-      mkdir -p "$$BUILD_DIR"
-      python3 -m venv "$$VENV_DIR"
-      "$$VENV_DIR/bin/pip" install -r "${local.getter_source_dir}/requirements.txt" -t "$$BUILD_DIR" --upgrade --quiet
-      cp "${local.getter_source_dir}"/*.py "$$BUILD_DIR/"
-      cp "${local.getter_source_dir}/__init__.py" "$$BUILD_DIR/" 2>/dev/null || true
-      cd "$$BUILD_DIR"
-      zip -r ../getter.zip . --quiet
-      cd - > /dev/null
-      rm -rf "$$BUILD_DIR" "$$VENV_DIR"
+      rm -rf "$BUILD_DIR" "$VENV_DIR"
+      mkdir -p "$BUILD_DIR"
+      python3.14 -m venv "$VENV_DIR"
+      "$VENV_DIR/bin/pip" install -r "${local.getter_source_dir}/requirements.txt" --platform manylinux2014_aarch64 --only-binary=:all: -t "$BUILD_DIR" --upgrade --quiet
+      cp "${local.getter_source_dir}"/*.py "$BUILD_DIR/"
+      cp "${local.getter_source_dir}/__init__.py" "$BUILD_DIR/" 2>/dev/null || true
     EOT
     interpreter = ["/bin/bash", "-c"]
   }
+}
+
+data "archive_file" "getter_zip" {
+  type        = "zip"
+  source_dir  = "${local.build_dir}/getter_build"
+  output_path = "${local.build_dir}/getter.zip"
+
+  depends_on = [null_resource.build_getter_lambda]
 }
 
 resource "null_resource" "build_reducer_lambda" {
@@ -53,19 +57,23 @@ resource "null_resource" "build_reducer_lambda" {
       set -e
       VENV_DIR="${local.build_dir}/venv_reducer"
       BUILD_DIR="${local.build_dir}/reducer_build"
-      rm -rf "$$BUILD_DIR" "$$VENV_DIR"
-      mkdir -p "$$BUILD_DIR"
-      python3 -m venv "$$VENV_DIR"
-      "$$VENV_DIR/bin/pip" install -r "${local.reducer_source_dir}/requirements.txt" -t "$$BUILD_DIR" --upgrade --quiet
-      cp "${local.reducer_source_dir}"/*.py "$$BUILD_DIR/"
-      cp "${local.reducer_source_dir}/__init__.py" "$$BUILD_DIR/" 2>/dev/null || true
-      cd "$$BUILD_DIR"
-      zip -r ../reducer.zip . --quiet
-      cd - > /dev/null
-      rm -rf "$$BUILD_DIR" "$$VENV_DIR"
+      rm -rf "$BUILD_DIR" "$VENV_DIR"
+      mkdir -p "$BUILD_DIR"
+      python3.14 -m venv "$VENV_DIR"
+      "$VENV_DIR/bin/pip" install -r "${local.reducer_source_dir}/requirements.txt" --platform manylinux2014_aarch64 --only-binary=:all: -t "$BUILD_DIR" --upgrade --quiet
+      cp "${local.reducer_source_dir}"/*.py "$BUILD_DIR/"
+      cp "${local.reducer_source_dir}/__init__.py" "$BUILD_DIR/" 2>/dev/null || true
     EOT
     interpreter = ["/bin/bash", "-c"]
   }
+}
+
+data "archive_file" "reducer_zip" {
+  type        = "zip"
+  source_dir  = "${local.build_dir}/reducer_build"
+  output_path = "${local.build_dir}/reducer.zip"
+
+  depends_on = [null_resource.build_reducer_lambda]
 }
 
 resource "null_resource" "build_api_lambda" {
@@ -84,17 +92,20 @@ resource "null_resource" "build_api_lambda" {
       set -e
       VENV_DIR="${local.build_dir}/venv_api"
       BUILD_DIR="${local.build_dir}/api_build"
-      rm -rf "$$BUILD_DIR" "$$VENV_DIR"
-      mkdir -p "$$BUILD_DIR"
-      python3 -m venv "$$VENV_DIR"
-      "$$VENV_DIR/bin/pip" install -r "${local.backend_source_dir}/requirements.txt" -t "$$BUILD_DIR" --upgrade --quiet
-      cp "${local.backend_source_dir}"/*.py "$$BUILD_DIR/"
-      cp "${local.backend_source_dir}/__init__.py" "$$BUILD_DIR/" 2>/dev/null || true
-      cd "$$BUILD_DIR"
-      zip -r ../api.zip . --quiet
-      cd - > /dev/null
-      rm -rf "$$BUILD_DIR" "$$VENV_DIR"
+      rm -rf "$BUILD_DIR" "$VENV_DIR"
+      mkdir -p "$BUILD_DIR"
+      python3.14 -m venv "$VENV_DIR"
+      "$VENV_DIR/bin/pip" install -r "${local.backend_source_dir}/requirements.txt" --platform manylinux2014_aarch64 --only-binary=:all: -t "$BUILD_DIR" --upgrade --quiet
+      cp "${local.backend_source_dir}"/*.py "$BUILD_DIR/"
     EOT
     interpreter = ["/bin/bash", "-c"]
   }
+}
+
+data "archive_file" "api_zip" {
+  type        = "zip"
+  source_dir  = "${local.build_dir}/api_build"
+  output_path = "${local.build_dir}/api.zip"
+
+  depends_on = [null_resource.build_api_lambda]
 }

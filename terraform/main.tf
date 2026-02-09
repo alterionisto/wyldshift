@@ -190,11 +190,12 @@ resource "aws_lambda_function" "getter" {
   role          = aws_iam_role.lambda.arn
   handler       = "getter_lambda.handler"
   runtime       = "python3.14"
+  architectures = ["arm64"]
 
-  filename         = "${path.module}/../build/getter.zip"
-  source_code_hash = try(filebase64sha256("${path.module}/../build/getter.zip"), "")
+  filename         = data.archive_file.getter_zip.output_path
+  source_code_hash = data.archive_file.getter_zip.output_base64sha256
 
-  depends_on = [null_resource.build_getter_lambda]
+  depends_on = [data.archive_file.getter_zip]
 
   timeout     = 900
   memory_size = 512
@@ -215,11 +216,11 @@ resource "aws_lambda_function" "reducer" {
   role          = aws_iam_role.lambda.arn
   handler       = "reducer_lambda.handler"
   runtime       = "python3.14"
+  architectures = ["arm64"]
+  filename         = data.archive_file.reducer_zip.output_path
+  source_code_hash = data.archive_file.reducer_zip.output_base64sha256
 
-  filename         = "${path.module}/../build/reducer.zip"
-  source_code_hash = try(filebase64sha256("${path.module}/../build/reducer.zip"), "")
-
-  depends_on = [null_resource.build_reducer_lambda]
+  depends_on = [data.archive_file.reducer_zip]
 
   timeout     = 900
   memory_size = 1024
@@ -242,11 +243,12 @@ resource "aws_lambda_function" "api" {
   role          = aws_iam_role.lambda.arn
   handler       = "app.handler"
   runtime       = "python3.14"
+  architectures = ["arm64"]
 
-  filename         = "${path.module}/../build/api.zip"
-  source_code_hash = try(filebase64sha256("${path.module}/../build/api.zip"), "")
+  filename         = data.archive_file.api_zip.output_path
+  source_code_hash = data.archive_file.api_zip.output_base64sha256
 
-  depends_on = [null_resource.build_api_lambda]
+  depends_on = [data.archive_file.api_zip]
 
   timeout     = 30
   memory_size = 512
@@ -282,6 +284,11 @@ resource "aws_cloudwatch_log_group" "api" {
 resource "aws_apigatewayv2_api" "http" {
   name          = "${local.name_prefix}-api"
   protocol_type = "HTTP"
+  cors_configuration {
+    allow_origins = ["*"]
+    allow_methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+    allow_headers = ["*"]
+  }
   tags          = local.common_tags
 }
 

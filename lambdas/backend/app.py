@@ -3,13 +3,19 @@ from decimal import Decimal
 from typing import Any
 
 import pygeohash
+from mangum import Mangum
 from fastapi import FastAPI, HTTPException
 from boto3.dynamodb.conditions import Key
-
-from .db import get_taxon_summary_table, get_taxons_table
+import asyncio
+try:
+    asyncio.get_event_loop()
+except RuntimeError:
+    asyncio.set_event_loop(asyncio.new_event_loop())
+    
+from db import get_taxon_summary_table, get_taxons_table
 
 app = FastAPI(title="Wyldshift API")
-
+handler = Mangum(app, lifespan="off")
 
 @app.get("/")
 def root():
@@ -140,12 +146,3 @@ def get_reduced_observations(taxon_id: int) -> dict[str, Any]:
         "last_observed_at": _isoformat(max_date),
         "reduced_observations": reduced_observations,
     }
-
-
-# Lambda handler wrapper for AWS Lambda
-try:
-    from mangum import Mangum
-    handler = Mangum(app)
-except ImportError:
-    # If running locally without mangum, handler is not needed
-    handler = None
