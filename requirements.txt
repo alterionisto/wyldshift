@@ -1,6 +1,0 @@
-pyinaturalist==0.20.2
-requests==2.32.5
-pygeohash==3.2.0
-dotenv==1.1.1
-geopy==2.4.1
-pandas==2.3.2

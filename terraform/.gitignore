@@ -1,0 +1,8 @@
+*.lock.hcl
+*.zip
+*.log
+terraform.tfstate
+terraform.tfstate.backup
+terraform.tfvars
+tfplan
+.terraform
